@@ -19,6 +19,34 @@ All compression experiments use the same trained FP32 checkpoint for consistent 
 
 2. Project Structure
 
+CS6886_Assignment2_MobileNetV2/
+│
+├── cs25m537_Assignment2.ipynb
+│
+├── mobilenetv2.py
+├── dataloader.py
+├── train.py
+├── utils.py
+├── quantize.py
+├── test.py
+├── memory_analysis.py
+├── q3_sweep.py
+├── README.md
+│
+├── checkpoints/
+│   └── mobilenetv2_cifar10_best.pth
+│
+└── results/
+    ├── mobilenetv2_training_history.csv
+    ├── mobilenetv2_loss_curve.png
+    ├── mobilenetv2_accuracy_curve.png
+    ├── figure3_confusion_matrix.png
+    ├── failure_modes.csv
+    ├── q2_summary.csv
+    ├── q3_compression_sweep_final.csv
+    └── final_selected_configuration.csv
+
+cs25m537_Assignment2.ipynb - Complete Google Colab workflow, experiment execution, generated outputs, plots, and analysis
 mobilenetv2.py- MobileNet-v2 architecture adapted for CIFAR-10 
 dataloader.py - CIFAR-10 preprocessing, augmentation, and DataLoader creation 
 train.py - FP32 baseline training and checkpoint generation 
@@ -29,6 +57,21 @@ memory_analysis.py - Weight, activation, metadata, and in-memory compression ana
 q3_sweep.py - Nine-configuration quantization sweep and automatic result selection 
 README.md - Environment, dependency, execution, and reproducibility information 
 
+The repository includes an executed Google Colab notebook containing the end-to-end experimental workflow used for the submitted results.
+
+The notebook demonstrates:
+
+- project/environment setup;
+- FP32 baseline verification;
+- training-history and curve generation;
+- confusion-matrix and failure-mode analysis;
+- configurable quantization;
+- W8/A8 Q2 evaluation;
+- weight and activation memory analysis;
+- the nine-run Q3 compression sweep;
+- automatic best-configuration selection; and
+- Weights & Biases experiment visualization.
+
 Generated files are stored in:
 
 - checkpoints/
@@ -38,30 +81,18 @@ Generated files are stored in:
 
 The experiments were executed in Google Colab using PyTorch with CUDA GPU acceleration.
 
-To run the final environment
+To run the final environment follows python packages and GPU are used.
 
-python code
-import sys
-import torch
-import torchvision
-import numpy
-import pandas
-import sklearn
-import matplotlib
-import wandb
+Python: 3.13.16
+PyTorch: 2.14.1+cu130
+Torchvision: 0.29.1+cu130
+NumPy: 2.4.6
+Pandas: 2.2.3
+scikit-learn: 1.6.1
+Matplotlib: 3.10.0
+wandb: 0.28.1
+GPU: Tesla T4
 
-print("Python:", sys.version.split()[0])
-print("PyTorch:", torch.__version__)
-print("Torchvision:", torchvision.__version__)
-print("NumPy:", numpy.__version__)
-print("Pandas:", pandas.__version__)
-print("scikit-learn:", sklearn.__version__)
-print("Matplotlib:", matplotlib.__version__)
-print("wandb:", wandb.__version__)
-print("CUDA available:", torch.cuda.is_available())
-
-if torch.cuda.is_available():
-    print("GPU:", torch.cuda.get_device_name(0))
 
 4. Reproducibility Configuration
 
@@ -170,24 +201,58 @@ Activation memory is measured using forward hooks during single-image inference.
 
 The reported compression values represent an estimated packed in-memory implementation. Saved *.pth checkpoint size is not used as the compression metric.
 
-10. Weights & Biases
+10. Weights & Biases (W&B)
 
-The Parallel Coordinates visualization compares:
+The nine Q3 quantization experiments are logged to Weights & Biases for visualization and comparison.
+
+Authentication
+
+Authenticate interactively before uploading results:
+
+`wandb.login()`
+
+The W&B API key is entered interactively and is not stored in or committed to the GitHub repository.
+
+Experiment Tracking
+
+Each W&B run records:
 
 - Weight bit width
 - Activation bit width
-- Top-1 accuracy
+- FP32 baseline accuracy
+- Quantized Top-1 accuracy
 - Accuracy degradation
 - Model compression ratio
 - Activation compression ratio
 - Overall compression ratio
 - Estimated in-memory size
 
-W&B credentials/API keys must not be committed to the repository. Authenticate interactively with:
+Parallel Coordinates Visualization
 
-python
-import wandb
-wandb.login()
+The Q3 runs are compared using a W&B Parallel Coordinates chart with the following dimensions:
+
+- `weight_bits`
+- `activation_bits`
+- `top1_accuracy`
+- `accuracy_drop_pp`
+- `model_compression_ratio`
+- `activation_compression_ratio`
+- `overall_compression_ratio`
+- `estimated_model_size_mib`
+
+The visualization is used to identify the compression-accuracy trade-off across the evaluated configurations.
+
+Reproducing the W&B Results
+
+1. Run `python q3_sweep.py`.
+2. Load `results/q3_compression_sweep_final.csv`.
+3. Authenticate using `wandb.login()`.
+4. Upload the nine Q3 configurations to W&B.
+5. Create a Parallel Coordinates panel using the dimensions listed above.
+
+The W&B project used for the submitted experiment is:
+
+`cs6886-mobilenetv2-compression-final`
 
 11. Main Generated Outputs
 
